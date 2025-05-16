@@ -1,0 +1,18 @@
+# Maintainer: Shellgen  <shellgen-at-uncensored-dot-citadel-dot-org>
+
+pkgname=tcpspy-bin
+pkgver=1.7d-15
+pkgrel=1
+pkgdesc="Incoming and Outgoing TCP/IP connections logger (support: dietlibc)"
+arch=(x86_64)
+url="https://salsa.debian.org/debian/${pkgname%-bin}"
+license=(BSD 3-Clause)
+provides=(${pkgname%-bin})
+conflicts=(${pkgname%-bin})
+source_x86_64=( https://shellgen.mooo.com/pub/pkg/net-analyzer/tcpspy_1.7d15_x32.clz -> tcpspy_1.7d15_x32.cpio.lzo)
+b2sums=('')
+b2sums_x86_64=('')
+
+package() {
+  mv -n sbin/tcpspy -t "$pkgdir"/usr/sbin/
+}

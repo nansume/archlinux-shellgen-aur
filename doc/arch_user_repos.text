@@ -1,0 +1,98 @@
+------------------------------------------------------------------------------------------------------------------
+$ - user (uid=1000)
+% - root (uid=0)
+---------------------------
+<user-aur> - My Account from aur.archlinux.org.
+---------------------------
+~/abs/ - local-repository dir (arch build system)
+==================================================================================================================
+=                                       Installing in Archlinux-based distributive.                              =
+==================================================================================================================
+
+
+==================================================================================================================
+=                                                    How to use AUR?                                             =
+==================================================================================================================
+ % pacman -S base-devel
+ $ nano ~/.ssh/config
+ --------------------
+ Host aur.archlinux.org
+   IdentityFile ~/.ssh/<user-aur>
+   User <user-aur>
+ --------------------
+ $ ssh-keygen -f ~/.ssh/<user-aur>
+Contents of public key need to be copied to profile in My Account page accessible from aur.archlinux.org.
+ $ mkdir ~/abs/
+ $ cd ~/abs/
+------------------------------------------------------------------------------------------------------------------
+Fetch AUR package.
+
+ $ git clone ssh://aur@aur.archlinux.org/<pkgname>.git
+ ------ or ------
+ $ git clone https://aur.archlinux.org/<pkgname>.git
+ ------ or ------
+ $ wget https://aur.archlinux.org/cgit/aur.git/snapshot/<pkgname>.tar.gz -O <pkgname>.tar.gz
+ $ gunzip -dc <pkgname>.tar.gz | tar -C <pkgname>/ -xkf -
+------------------------------------------------------------------------------------------------------------------
+
+ $ cd ~/abs/<pkgname>/
+ $ git remote add label ssh://aur@aur.archlinux.org/<pkgname>.git  # Add remote git server
+
+ $ > .gitignore
+ $ nano .gitignore
+ --------------------
+ *
+ !.SRCINFO
+ !PKGBUILD
+ --------------------
+ $ cd ~/abs/<pkgname>/
+ $ cp /usr/share/pacman/PKGBUILD.proto PKGBUILD
+ $ updpkgsums  # Adding md5sums to PKGBUILD
+------------------------------------------------------------------------------------------------------------------
+Patching
+
+ $ cd ~/abs/<pkgname>/
+ $ rm -r src`
+ $ makepkg --nobuild  # Make package, but do not build source. 
+ $ cp -r src src.new
+ $ code src.new # Make changes to new source directory
+ $ diff -Naur src src.new > package.diff
+------------------------------------------------------------------------------------------------------------------
+ $ cd ~/abs/<pkgname>/
+ $ makepkg --printsrcinfo > .SRCINFO  # Get to package's metadata without parsing the PKGBUILD directly.
+------------------------------------------------------------------------------------------------------------------
+Pushing to AUR repository
+
+   Before pushing to AUR repository, make sure the following are updated:
+
+     * PKGBUILD > pkgver
+     * PKGBUILD > pkgrel
+     * PKGBUILD > source
+     * PKGBUILD > md5sums
+     * Regenerate .SRCINFO
+
+ $ makepkg --printsrcinfo > .SRCINFO
+ $ git add PKGBUILD .SRCINFO
+ $ git commit -m "<commit-message>"
+ $ git push
+------------------------------------------------------------------------------------------------------------------
+Testing an create and install package.
+
+ $ cd ~/abs/<pkgname>/
+ ----------------------
+ $ makepkg -si  # Build follow the instructions in PKGBUILD to current dir and create <pkgname>.pkg.tar.zst
+ ------ or ------
+ $ makepkg
+------------------------------------------------------------------------------------------------------------------
+ $ sudo pacman -U <pkgname>.pkg.tar.zst
+ ------ or ------
+ % pacman -Su <pkgname>
+------------------------------------------------------------------------------------------------------------------
+ % pacman -R <pkgname>  # Uninstall
+==================================================================================================================
+
+------------------------------------------------------------------------
+# How to create and manage an AUR package. #AUR #ARCH #makepkg #PKGBUILD
+------------------------------------------------------------------------
+https://gist.github.com/keilmillerjr/dbfd9d60b2cd5fb440274c0a67a7db18
+------------------------------------------------------------------------

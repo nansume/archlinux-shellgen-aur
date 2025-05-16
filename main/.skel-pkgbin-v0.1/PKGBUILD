@@ -1,0 +1,29 @@
+# Maintainer: Shellgen  <shellgen-at-uncensored-dot-citadel-dot-org>
+
+pkgname=tcpspy-bin
+pkgver=1.7d-15
+pkgrel=1
+pkgdesc="Incoming and Outgoing TCP/IP connections logger (support: dietlibc)"
+arch=(x86_64)
+url="https://salsa.debian.org/debian/${pkgname%-bin}"
+license=(BSD 3-Clause)
+provides=(${pkgname%-bin})
+conflicts=(${pkgname%-bin})
+options=(!debug)
+backup=(etc/${pkgname%-bin}.conf)
+source=(
+  ${pkgname%-bin}.{conf,service}
+  $url/raw/main/LICENSE
+)
+source_x86_64=( $url/releases/download/v$pkgver/${pkgname%-bin}-${pkgver:2}-x86_64.tar.gz)
+b2sums=(''
+        ''
+        '')
+b2sums_x86_64=('')
+
+package() {
+  install -vDm644 ${pkgname%-bin}.conf    -t "$pkgdir"/etc/
+  install -vDm755 ciadpi-*                   "$pkgdir"/usr/bin/ciadpi
+  install -vDm644 ${pkgname%-bin}.service -t "$pkgdir"/usr/lib/systemd/system/
+  install -vDm644 LICENSE                 -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
